@@ -24,7 +24,6 @@ Ideal para compartir entre compañeros de curso, practicar en laboratorio o repa
   - [Bloque 4 — Secretos y criptografía](#bloque-4--secretos-y-criptografía)
   - [Bloque 5 — Admisión y cumplimiento](#bloque-5--admisión-y-cumplimiento)
   - [Bloque 6 — Multi-tenancy](#bloque-6--multi-tenancy)
-- [Publicar en GitHub](#publicar-en-github)
 - [Aviso de uso](#aviso-de-uso)
 
 ---
