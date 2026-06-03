@@ -260,42 +260,6 @@ kubectl delete -f "Bloque 5/"
 
 ---
 
-## Publicar en GitHub
-
-Si clonas este repositorio y quieres alojarlo en tu propia cuenta de GitHub, sigue estos pasos.
-
-### 1. Crear el repositorio en GitHub
-
-Ve a [github.com/new](https://github.com/new), elige un nombre (por ejemplo `kubernetes-security-lab`) y **no** inicialices con README (ya existe en local).
-
-### 2. Inicializar Git en local (si aún no lo hiciste)
-
-```bash
-cd /ruta/al/repositorio/Kubernetes
-git init
-git add README.md .gitignore "Bloque 1/" "Bloque 2/" "Bloque 3/" "Bloque 4/" "Bloque 5/" "Bloque 6/"
-git commit -m "docs: añadir README y manifiestos de seguridad Kubernetes (Bloques 1-6)"
-```
-
-### 3. Conectar con el remoto y publicar
-
-Sustituye `TU_USUARIO` y `TU_REPO` por tus datos:
-
-```bash
-git branch -M main
-git remote add origin https://github.com/TU_USUARIO/TU_REPO.git
-git push -u origin main
-```
-
-### 4. Compartir con compañeros
-
-Una vez publicado, comparte la URL del repositorio. Tus compañeros pueden clonarlo con:
-
-```bash
-git clone https://github.com/TU_USUARIO/TU_REPO.git
-```
-
----
 
 ## Aviso de uso
 
