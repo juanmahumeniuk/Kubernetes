@@ -1,0 +1,31 @@
+# escenario: "El pod de depuración de Nginx está configurado con privilegios del Kernel
+# que permiten rastrear procesos fuera de su aislamiento, facilitando un escape al nodo de
+# Minikube. Modifica la configuración de Linux Capabilities."
+#
+# Solución:
+# - Problema: El contenedor tenía capabilities.add: ["SYS_PTRACE"], que permite usar ptrace
+#   para inspeccionar y manipular procesos de otros contenedores o del host, rompiendo el
+#   aislamiento y facilitando escape al nodo.
+# - Cambio: Se eliminó SYS_PTRACE, se añadió drop: ["ALL"] para quitar todas las capabilities
+#   por defecto y allowPrivilegeEscalation: false para impedir escalada en runtime.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-debug
+spec:
+  selector:
+    matchLabels:
+      app: nginx-debug
+  template:
+    metadata:
+      labels:
+        app: nginx-debug
+    spec:
+      containers:
+      - name: web
+        image: nginx:stable
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]  # Antes: add: ["SYS_PTRACE"]

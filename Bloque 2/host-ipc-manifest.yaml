@@ -1,0 +1,21 @@
+#escenario: "Un desarrollador activó la comunicación entre procesos directa con el
+#sistema operativo de Minikube para acelerar un caché compartido de Redis. Esta brecha
+#expone la memoria del host. Revoca el acceso."
+#
+# Solución:
+# - Problema: hostIPC: true comparte el namespace IPC del host con el contenedor. Redis
+#   podía acceder a memoria compartida (/dev/shm) del sistema operativo de Minikube,
+#   exponiendo datos sensibles del nodo. Además, hostIPC estaba mal ubicado bajo selector
+#   (campo inválido en un Pod).
+# - Cambio: Se colocó hostIPC: false en spec (revoca el acceso al IPC del host) y se
+#   eliminó el bloque selector incorrecto. Omitir hostIPC también es válido (default: false).
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: redis-shared-ipc
+spec:
+  hostIPC: false  # Antes: hostIPC: true (mal ubicado bajo spec.selector)
+  containers:
+  - name: redis
+    image: redis:alpine

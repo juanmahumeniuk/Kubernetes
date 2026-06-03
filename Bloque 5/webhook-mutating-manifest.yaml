@@ -1,0 +1,28 @@
+# escenario: "Un webhook de validación de seguridad fantasma quedó mal configurado en el
+# clúster. Como su política está configurada como 'Fail', está bloqueando la creación de
+# absolutamente cualquier Pod nuevo en Minikube. Cambia el comportamiento ante fallos del
+# webhook para mitigar la denegación de servicio."
+#
+# Solución:
+# - Problema: failurePolicy: Fail rechaza la creación de pods cuando el webhook (URL
+#   inválida) no responde, causando denegación de servicio en todo el clúster.
+# - Cambio: Se cambió a failurePolicy: Ignore para que fallos del webhook no bloqueen
+#   la admisión de recursos.
+
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: strict-security-webhook
+webhooks:
+- name: security.universidad.edu
+  rules:
+  - apiGroups: [""]
+    apiVersions: ["v1"]
+    operations: ["CREATE"]
+    resources: ["pods"]
+    scope: "Namespaced"
+  clientConfig:
+    url: "https://webhook-invalido-que-no-existe/validate"
+  admissionReviewVersions: ["v1"]
+  sideEffects: None
+  failurePolicy: Ignore  # Antes: Fail

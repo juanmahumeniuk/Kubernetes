@@ -1,0 +1,24 @@
+# escenario: "Se ha configurado una NetworkPolicy para permitir la conexión de
+# herramientas corporativas desde un rango de la universidad. El rango CIDR está mal
+# escrito y abre las puertas a toda la red pública de internet."
+#
+# Solución:
+# - Problema: cidr 192.168.0.0/0 usa máscara /0, abriendo desde 192.168.0.0 hasta el
+#   final del espacio IPv4 (casi toda Internet), no solo la red universitaria.
+# - Cambio: Se corrigió a 192.168.0.0/16, el rango privado RFC 1918 de la universidad.
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: uni-range-only
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - ipBlock:
+        cidr: 192.168.0.0/16  # Antes: 192.168.0.0/0

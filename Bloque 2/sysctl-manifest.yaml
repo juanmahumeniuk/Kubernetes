@@ -1,0 +1,27 @@
+# escenario: "Un manifiesto de Nginx altera parámetros experimentales del Kernel del
+# nodo mediante sysctls inseguros, afectando el tráfico de los demás alumnos del
+# laboratorio. Desactiva la modificación directa del kernel."
+#
+# Solución:
+# - Problema: securityContext.sysctls permitía modificar net.ipv4.ip_forward a nivel de
+#   nodo, alterando el enrutamiento del kernel y afectando a otros workloads del clúster.
+# - Cambio: Se eliminó por completo el bloque sysctls del securityContext. Los sysctls
+#   sensibles no deben configurarse desde pods de usuario.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-sysctl
+spec:
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:stable
+        # Antes: securityContext.sysctls con net.ipv4.ip_forward

@@ -1,0 +1,24 @@
+# escenario: "La auditoría de runtime indica que un contenedor de MySQL se ejecuta sin el
+# filtro de llamadas del sistema nativo de Linux (Seccomp), lo que expone vulnerabilidades
+# de Día Cero del kernel. Fuerza el uso del perfil por defecto del orquestador."
+#
+# Solución:
+# - Problema: seccompProfile.type: Unconfined desactiva el filtro de syscalls de Linux,
+#   permitiendo que el contenedor invoque cualquier llamada al kernel sin restricción.
+# - Cambio: Se estableció RuntimeDefault para aplicar el perfil seccomp por defecto del
+#   runtime (containerd/CRI-O), alineado con las buenas prácticas del orquestador.
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mysql-unconfined
+spec:
+  containers:
+  - name: db
+    image: mysql:8.0
+    env:
+    - name: MYSQL_ROOT_PASSWORD
+      value: "pass123"
+    securityContext:
+      seccompProfile:
+        type: RuntimeDefault  # Antes: Unconfined

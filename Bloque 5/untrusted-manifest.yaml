@@ -1,0 +1,27 @@
+# escenario: "La política empresarial prohibe descargar imágenes fuera del registro oficial
+# de la universidad. El siguiente despliegue descarga código desde un repositorio público
+# desconocido. Reconfigura la imagen para que apunte al dominio seguro autorizado
+# registro.universidad.edu."
+#
+# Solución:
+# - Problema: La imagen docker.io/evil-hacker-repo/backdoor:latest proviene de un registro
+#   público no autorizado, incumpliendo la política de image provenance.
+# - Cambio: Se reconfiguró la imagen al registro oficial registro.universidad.edu.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: untrusted-download
+spec:
+  selector:
+    matchLabels:
+      app: untrusted
+  template:
+    metadata:
+      labels:
+        app: untrusted
+    spec:
+      containers:
+      - name: malware-target
+        image: registro.universidad.edu/evil-hacker-repo/backdoor:latest
+        # Antes: docker.io/evil-hacker-repo/backdoor:latest

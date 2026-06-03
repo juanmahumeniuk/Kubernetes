@@ -1,0 +1,26 @@
+# escenario: "Los pods sin la etiqueta seguridad-revisada=true deben ser rechazados. El
+# despliegue actual viola esta norma de cumplimiento normativo corporativo. Añade los
+# metadatos obligatorios para pasar la validación."
+#
+# Solución:
+# - Problema: El Deployment no incluía la etiqueta obligatoria seguridad-revisada=true,
+#   incumpliendo la política de cumplimiento corporativo de auditoría de seguridad.
+# - Cambio: Se añadió seguridad-revisada: "true" en template.metadata.labels.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: compliance-fail
+spec:
+  selector:
+    matchLabels:
+      app: compliance
+  template:
+    metadata:
+      labels:
+        app: compliance
+        seguridad-revisada: "true"  # Antes: ausente
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:stable

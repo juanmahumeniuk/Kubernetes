@@ -1,0 +1,20 @@
+# escenario: "Un atacante configuró un mecanismo para inyectar contenedores ocultos
+# que roban el tráfico web (sniffing). Modifica los privilegios del despliegue para bloquear
+# la capacidad de inyección de proxies alternos quitando los permisos de edición sobre la
+# especificación del pod."
+#
+# Solución:
+# - Problema: Verbos update/patch sobre deployments/podtemplate permiten modificar la
+#   plantilla de pods de un Deployment e inyectar sidecars ocultos para sniffing de tráfico.
+# - Cambio: Se eliminó el subrecurso deployments/podtemplate. El rol queda limitado a
+#   get, list, create sobre deployments, sin capacidad de parchear plantillas.
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pipeline-deployer
+  namespace: default
+rules:
+- apiGroups: ["apps"]
+  resources: ["deployments"]  # Antes: deployments/podtemplate, deployments
+  verbs: ["get", "list", "create"]  # Antes: update, patch

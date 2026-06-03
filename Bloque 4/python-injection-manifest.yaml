@@ -1,0 +1,34 @@
+# escenario: "El comando de inicialización de un pod de Python lee una variable
+# directamente desde un Secret desprotegido que ejecuta código malicioso en el
+# arranque. Sanitiza el proceso quitando la shell intermedia (sh -c)."
+#
+# Solución:
+# - Problema: command: ["sh", "-c", "...$SECRET_KEY..."] expande el Secret en una shell,
+#   permitiendo inyección de comandos si el valor contiene metacaracteres shell.
+# - Cambio: Se ejecuta Python directamente sin shell intermedia. El Secret se inyecta
+#   como variable de entorno y Python lo lee de forma segura.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-injection
+spec:
+  selector:
+    matchLabels:
+      app: py-safe
+  template:
+    metadata:
+      labels:
+        app: py-safe
+    spec:
+      containers:
+      - name: python
+        image: python:3.9-slim
+        command: ["python", "-c", "import os; print('App Iniciando'); exec(open('app.py').read()) if __import__('os').path.exists('app.py') else None"]
+        # Antes: command: ["sh", "-c", "echo App Iniciando con password: $SECRET_KEY && python app.py"]
+        env:
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: raw-secret
+              key: key

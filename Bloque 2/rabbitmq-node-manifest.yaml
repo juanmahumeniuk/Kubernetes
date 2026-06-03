@@ -1,0 +1,28 @@
+# escenario: "Se ha reportado que un Pod de RabbitMQ está escuchando directamente las
+# interfaces de red físicas de la máquina virtual de Minikube, saltándose las reglas de los
+# servicios internos. Corrige la configuración de red del pod."
+#
+# Solución:
+# - Problema: hostNetwork: true hace que el pod use el namespace de red del nodo. RabbitMQ
+#   escucha en las interfaces físicas de la VM (p. ej. puerto 5672/15672 en la IP del host),
+#   saltándose Services, NetworkPolicies y el aislamiento de red del clúster.
+# - Cambio: Se estableció hostNetwork: false para que el pod use la red interna de Kubernetes
+#   y solo sea accesible mediante Service/Ingress. Omitir hostNetwork también es válido (default: false).
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rabbitmq-node
+spec:
+  selector:
+    matchLabels:
+      app: rabbit-node
+  template:
+    metadata:
+      labels:
+        app: rabbit-node
+    spec:
+      hostNetwork: false  # Antes: hostNetwork: true
+      containers:
+      - name: rabbitmq
+        image: rabbitmq:3-management

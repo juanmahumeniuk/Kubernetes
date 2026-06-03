@@ -1,0 +1,23 @@
+# IDE y editor
+.cursor/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Claves y certificados locales (no commitear material criptográfico generado en runtime)
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporales
+tmp/
+*.tmp
+*.log

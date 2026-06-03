@@ -1,0 +1,15 @@
+# escenario: "Un rol de monitoreo mal configurado le da permisos a cualquier usuario del
+# laboratorio para leer las estadísticas en bruto de consumo del Kubelet, exponiendo
+# variables internas y nombres de procesos del host. Restringe el acceso al API del nodo."
+#
+# Solución:
+# - Problema: Permisos sobre nodes/metrics, nodes/proxy y nodes/spec exponen métricas
+#   internas del Kubelet, variables de entorno y procesos del host a usuarios no autorizados.
+# - Cambio: Se eliminaron esas reglas sensibles. El rol queda sin acceso al API del nodo.
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: public-metrics-collector
+rules: []
+# Antes: rules con nodes/metrics, nodes/proxy, nodes/spec con verbs get, list

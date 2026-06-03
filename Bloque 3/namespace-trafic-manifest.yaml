@@ -1,0 +1,27 @@
+# escenario: "La base de datos MySQL solo debe recibir tráfico del namespace
+# produccion. Sin embargo, la NetworkPolicy actual utiliza un selector de namespace que
+# no está haciendo match debido a la falta de etiquetas del sistema. Encuentra el fallo de
+# nomenclatura."
+#
+# Solución:
+# - Problema: namespaceSelector.matchLabels.env: production no coincide con el namespace
+#   produccion (fallo de nomenclatura inglés/español). Ningún namespace hace match.
+# - Cambio: Se usa kubernetes.io/metadata.name: produccion, etiqueta estándar que
+#   Kubernetes asigna automáticamente al nombre del namespace.
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-strict-ingress
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      role: database
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: produccion  # Antes: env: production

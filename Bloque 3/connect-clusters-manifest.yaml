@@ -1,0 +1,49 @@
+# escenario: "Un entorno compuesto por un clúster de Redis y uno de RabbitMQ requiere
+# comunicación mutua aislada. La política actual bloquea el tráfico de retorno por un error
+# en la declaración de puertos nombrados."
+#
+# Solución:
+# - Problema: En la política de Redis, port: amqp es incorrecto. Redis escucha en 6379;
+#   amqp (5672) es el puerto de RabbitMQ. El tráfico entrante a Redis quedaba bloqueado.
+# - Cambio: Se corrigió a port: 6379. Se añadió política espejo cache-to-queue para
+#   permitir tráfico de retorno hacia RabbitMQ en puerto 5672.
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: queue-to-cache
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: redis
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: rabbitmq
+    ports:
+    - protocol: TCP
+      port: 6379  # Antes: port: amqp
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cache-to-queue
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: rabbitmq
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: redis
+    ports:
+    - protocol: TCP
+      port: 5672

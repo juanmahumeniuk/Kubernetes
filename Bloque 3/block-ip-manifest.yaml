@@ -1,0 +1,28 @@
+# escenario: "Para simular un entorno real de nube (AWS/Azure), un atacante intenta
+# conectarse desde el Pod de WordPress a la IP interna de metadatos 169.254.169.254 para
+# robar las llaves secretas. Crea una regla Egress que bloquee explícitamente esa IP pero
+# permita el tráfico al resto del clúster."
+#
+# Solución:
+# - Problema: egress con cidr 0.0.0.0/0 permitía salida a cualquier destino, incluida la
+#   IP de metadatos cloud 169.254.169.254 (IMDS) para exfiltrar credenciales.
+# - Cambio: Se añadió except: [169.254.169.254/32] al ipBlock para bloquear metadatos
+#   manteniendo el resto del tráfico egress permitido.
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: block-metadata-egress
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: wordpress
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - ipBlock:
+        cidr: 0.0.0.0/0
+        except:  # Antes: sin except — permitía 169.254.169.254
+        - 169.254.169.254/32

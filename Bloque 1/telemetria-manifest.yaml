@@ -1,0 +1,35 @@
+# escenario: "Una aplicación de telemetría fue desplegada con un ClusterRole erróneo que
+# le permite modificar configuraciones globales del clúster dentro del namespace del
+# sistema core de Kubernetes. Acota su radio de acción."
+#
+# Solución:
+# - Problema: Un ClusterRoleBinding ligaba telemetry-sa a cluster-config-modifier, un
+#   ClusterRole con verbs: ["*"] sobre configmaps a nivel de clúster. Eso incluía
+#   kube-system y permitía modificar ConfigMaps críticos del plano de control.
+# - Cambio: Se sustituyó ClusterRole + ClusterRoleBinding por Role + RoleBinding en el
+#   namespace default, y se limitaron los verbos a get, list, watch (solo lectura).
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: telemetry-binding
+  namespace: default  # Alcance acotado al namespace de la app, no cluster-wide.
+subjects:
+- kind: ServiceAccount
+  name: telemetry-sa
+  namespace: default
+roleRef:
+  kind: Role
+  name: telemetry-config-reader
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: telemetry-config-reader
+  namespace: default
+rules:
+# Solo lectura. Antes: ClusterRole con verbs: ["*"] sobre configmaps en todo el clúster.
+- apiGroups: [""]
+  resources: ["configmaps"]
+  verbs: ["get", "list", "watch"]

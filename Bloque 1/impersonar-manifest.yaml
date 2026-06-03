@@ -1,0 +1,40 @@
+#escenario: "Un auditor descubrió que la cuenta de soporte técnico support-sa puede
+#tomar el control total del clúster sin pertenecer al grupo administrador. Investiga los
+#verbos del ClusterRole y elimina el vector de ataque de suplantación de identidad."
+#
+# Solución:
+# - Problema: El ClusterRole incluía el verbo "impersonate" sobre users, groups y
+#   serviceaccounts. Con ese permiso, support-sa podía suplantar identidades privilegiadas
+#   (p. ej. un admin) mediante cabeceras Impersonate-User / Impersonate-Group y escalar
+#   privilegios sin pertenecer al grupo administrador.
+# - Cambio: Se eliminó por completo la regla de suplantación. El rol queda limitado a
+#   consultar Deployments (get, list, watch), acorde al rol de soporte técnico.
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: support-sa
+  namespace: default
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: support-extended-role
+rules:
+# Regla segura: solo lectura de Deployments. La regla impersonate fue eliminada.
+- apiGroups: ["apps"]
+  resources: ["deployments"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: support-binding
+subjects:
+- kind: ServiceAccount
+  name: support-sa
+  namespace: default
+roleRef:
+  kind: ClusterRole
+  name: support-extended-role
+  apiGroup: rbac.authorization.k8s.io

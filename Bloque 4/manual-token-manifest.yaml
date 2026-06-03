@@ -1,0 +1,25 @@
+# escenario: "Una aplicación legada necesita un Token de autenticación permanente. El
+# desarrollador guardó un token de administración de forma estática en un ConfigMap
+# legible por cualquiera. Corrige la infraestructura migrándolo a un Secret nativo de tipo
+# ServiceAccount Token."
+#
+# Solución:
+# - Problema: El token de administración estaba en un ConfigMap (data.token), legible por
+#   cualquier usuario con permiso get/list sobre configmaps del namespace.
+# - Cambio: Se reemplazó por ServiceAccount + Secret tipo kubernetes.io/service-account-token
+#   con anotación kubernetes.io/service-account.name para emisión automática del token.
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: app-sa
+  namespace: default
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-sa-token
+  namespace: default
+  annotations:
+    kubernetes.io/service-account.name: app-sa
+type: kubernetes.io/service-account-token  # Antes: ConfigMap app-token-leak con token estático

@@ -1,0 +1,47 @@
+# escenario: "Dos StatefulSets de diferentes alumnos comparten la misma ruta absoluta
+# del disco duro físico del nodo Minikube mediante hostPath, permitiendo que el Alumno B
+# borre o altere la base de datos del Alumno A. Modifica la persistencia usando un sistema
+# de volúmenes virtuales aislados."
+#
+# Solución:
+# - Problema: hostPath: /tmp/universal-data comparte el disco físico del nodo entre
+#   tenants. Un alumno puede leer, borrar o alterar datos de otro.
+# - Cambio: Se reemplazó hostPath por PersistentVolumeClaim dedicado (student-a-db-pvc)
+#   con aislamiento a nivel de volumen virtual del clúster.
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: student-a-db-pvc
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: student-a-db
+spec:
+  containers:
+  - name: mysql
+    image: mysql:8.0
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "256Mi"
+      limits:
+        cpu: "500m"
+        memory: "512Mi"
+    env:
+    - name: MYSQL_ROOT_PASSWORD
+      value: "pass"
+    volumeMounts:
+    - name: shared-dir
+      mountPath: /var/lib/mysql
+  volumes:
+  - name: shared-dir
+    persistentVolumeClaim:
+      claimName: student-a-db-pvc  # Antes: hostPath /tmp/universal-data

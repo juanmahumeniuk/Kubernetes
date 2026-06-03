@@ -1,0 +1,21 @@
+# escenario: "Se ha configurado un objeto LimitRange para forzar recursos mínimos en los
+# Pods, pero los valores mínimos son más altos que la capacidad total física asignada a
+# Minikube. El Pod de base de datos nunca iniciará. Corrige los límites por defecto."
+#
+# Solución:
+# - Problema: default: 32Gi y defaultRequest: 16Gi superan la RAM disponible en Minikube,
+#   impidiendo que cualquier pod (incluida la base de datos) pueda programarse.
+# - Cambio: Se redujeron a default: 512Mi y defaultRequest: 256Mi, viables en Minikube.
+
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: micro-limits
+  namespace: default
+spec:
+  limits:
+  - default:
+      memory: "512Mi"  # Antes: 32Gi
+    defaultRequest:
+      memory: "256Mi"  # Antes: 16Gi
+    type: Container

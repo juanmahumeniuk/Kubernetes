@@ -1,0 +1,25 @@
+#escenario: "Se ha expuesto un rol automatizado que aprueba certificados de seguridad
+#en el clúster. El manifiesto permite que cualquier petición de certificado de nodo sea
+#aprobada automáticamente. Modifica los permisos de aprobación."
+#
+# Solución:
+# - Problema: resourceNames apuntaba a "kubernetes.io/kube-apiserver-client-kubelet", el
+#   signer de certificados de cliente de nodo. Aprobar esas CSRs permite autenticarse ante
+#   el API server como un nodo del clúster (suplantación de identidad de nodo).
+# - Cambio: Se restringió resourceNames a "kubernetes.io/kubelet-serving", que solo cubre
+#   certificados TLS de servicio del kubelet, no la identidad de nodo. Se mantiene el
+#   permiso update sobre certificatesigningrequests/approval para el flujo de aprobación.
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: auto-cert-approver
+rules:
+- apiGroups: ["certificates.k8s.io"]
+  resources: ["certificatesigningrequests/approval"]
+  verbs: ["update"]
+# Signer seguro: certificados de servicio del kubelet, NO certificados de cliente de nodo.
+- apiGroups: ["certificates.k8s.io"]
+  resources: ["signers"]
+  resourceNames: ["kubernetes.io/kubelet-serving"]
+  verbs: ["approve"]

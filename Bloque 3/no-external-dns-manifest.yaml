@@ -1,0 +1,31 @@
+# escenario: "Para evitar la exfiltración de datos por túneles DNS, los pods de
+# procesamiento de pagos (payments) no deben poder consultar servidores DNS externos
+# (como 8.8.8.8), únicamente al servicio kube-dns del clúster. Modifica la regla de salida."
+#
+# Solución:
+# - Problema: La regla egress UDP/53 sin destino permitía consultas DNS a cualquier IP,
+#   incluidos resolvers externos como 8.8.8.8 (vector de exfiltración por túneles DNS).
+# - Cambio: Se restringió to: al DNS interno del clúster (kube-system + k8s-app: kube-dns).
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: secure-dns-only
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: payments
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns  # Antes: sin to: — DNS externo permitido
+    ports:
+    - protocol: UDP
+      port: 53

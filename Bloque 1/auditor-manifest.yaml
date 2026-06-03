@@ -1,0 +1,21 @@
+# escenario: "Un atacante modificó un rol para evitar que los administradores eliminen
+# recursos de auditoría, inyectando bloqueos permanentes (finalizers). Limita los verbos de
+# modificación avanzada."
+#
+# Solución:
+# - Problema: El rol concedía update/patch sobre el subrecurso pods/finalizers. Un atacante
+#   puede añadir finalizers a pods de auditoría; mientras existan, Kubernetes no elimina
+#   el recurso y queda bloqueado en estado Terminating.
+# - Cambio: Se eliminó pods/finalizers y los verbos update/patch. El auditor solo puede
+#   leer pods (get, list, watch), sin capacidad de inyectar bloqueos de borrado.
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: auditor-role
+  namespace: default
+rules:
+# Solo lectura. Antes: resources incluía pods/finalizers con verbs update y patch.
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list", "watch"]

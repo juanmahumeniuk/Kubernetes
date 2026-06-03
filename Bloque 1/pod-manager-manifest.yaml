@@ -1,0 +1,26 @@
+#escenario: "El rol pod-manager tiene permisos para crear pods. Sin embargo, un alumno
+#malicioso descubrió que puede crear un Pod que use el ServiceAccount de la
+#administración para robar su Token. Corrige el permiso que falta restringir."
+#
+# Solución:
+# - Problema: Con permiso para crear pods, un atacante puede definir spec.serviceAccountName
+#   apuntando al ServiceAccount de administración. El token se monta en el pod en
+#   /var/run/secrets/kubernetes.io/serviceaccount/token y puede exfiltrarse.
+# - Cambio: Se añadió una regla que restringe el verbo "use" sobre serviceaccounts con
+#   resourceNames: ["default"]. Solo puede asociar pods al SA default (sin privilegios),
+#   no al ServiceAccount de administración ni a otros SAs del namespace.
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-manager-role
+  namespace: default
+rules:
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["create", "get", "list"]
+# Restricción clave: limita qué ServiceAccount puede usarse al crear pods.
+- apiGroups: [""]
+  resources: ["serviceaccounts"]
+  verbs: ["use"]
+  resourceNames: ["default"]

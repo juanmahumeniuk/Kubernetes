@@ -1,0 +1,27 @@
+# escenario: "Existe un nodo en producción marcado como estado=inseguro:NoSchedule
+# para tareas que no procesan datos confidenciales. El siguiente Deployment tiene
+# configurada una tolerancia que le permite saltarse el aislamiento e instalar componentes
+# críticos ahí. Revoca la tolerancia."
+#
+# Solución:
+# - Problema: tolerations con operator: Exists tolera cualquier taint del nodo, incluido
+#   estado=inseguro:NoSchedule, permitiendo desplegar payroll en nodos inseguros.
+# - Cambio: Se eliminó el bloque tolerations por completo.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: critical-payroll
+spec:
+  selector:
+    matchLabels:
+      app: payroll
+  template:
+    metadata:
+      labels:
+        app: payroll
+    spec:
+      # Antes: tolerations: [{operator: Exists}]
+      containers:
+      - name: nginx
+        image: nginx:stable

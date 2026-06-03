@@ -1,0 +1,19 @@
+# escenario: "El equipo de desarrollo del laboratorio A configuró un Pod que consume el
+# total de recursos disponibles asignados a todo el namespace, impidiendo que el equipo
+# del laboratorio B levante sus componentes de examen. Limita el consumo máximo a nivel
+# de namespace."
+#
+# Solución:
+# - Problema: Typo requets.cpu (campo ignorado por Kubernetes) y valores 100/200 CPU
+#   agotaban el namespace impidiendo que otros equipos desplegaran workloads.
+# - Cambio: Se corrigió a requests.cpu y se establecieron límites razonables para Minikube.
+
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: lab-quota
+  namespace: default
+spec:
+  hard:
+    requests.cpu: "2"  # Antes: requets.cpu: "100"
+    limits.cpu: "4"    # Antes: limits.cpu: "200"
